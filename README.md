@@ -20,12 +20,10 @@ SmartSDLC is a full-stack, AI-powered platform that automates key stages of the 
 
 ## 🚀 Setup Instructions
 
-```bash
-git clone https://github.com/yourusername/SmartSDLC.git
-cd SmartSDLC
+git clone https://github.com/lavanya-0005/Intermediate-SmartSDLC-AI-Enhanced-Software-Development-Lifecycle.git
+cd Intermediate-SmartSDLC-AI-Enhanced-Software-Development-Lifecycle
 pip install -r requirements.txt
 python main.py
-```
 
 ## 📁 Project Structure
 
