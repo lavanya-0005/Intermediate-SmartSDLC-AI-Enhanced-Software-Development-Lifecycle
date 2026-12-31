@@ -37,3 +37,5 @@ python main.py
 This project simulates IBM Watsonx Granite-20B outputs for educational use.
 
 ---
+
+💼 **LinkedIn:** [Lavanya Balaga](https://www.linkedin.com/in/lavanya-balaga-64b033319/)
