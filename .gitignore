@@ -1,0 +1,13 @@
+.venv/
+venv/
+.env*
+__pycache__/
+instance/
+*.db*
+*.log
+uploads/
+.vscode/
+.pytest_cache/
+docs/demo/static/transformers.min.js
+docs/demo/static/ort-wasm-simd-threaded.jsep.mjs
+docs/demo/static/ort-wasm-simd-threaded.jsep.wasm
