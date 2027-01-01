@@ -24,6 +24,13 @@ self.onmessage = async ({data:{path, text, language, messages}}) => {
   const code = ['generate-code','generate-tests','fix-bug'].includes(path)
   const instruction = tasks[path]+(path==='chatbot'?'':' Language: '+language+'.')+(code?' Return only source code.':'')
   const chat = [{role:'system',content:instruction},...(messages||[]).slice(-4).map(m=>({role:m.role,content:m.content.slice(0,600)})),{role:'user',content:text}]
+  const name = path === 'generate-tests' && language === 'Python'
+   ? text.match(/^def\s+([A-Za-z_]\w*)\s*\(/m)?.[1] : null
+  if (name) {
+   chat[0].content = 'Write pytest tests. Return only the test file. Never repeat the implementation.'
+   chat[1].content = 'Given this function in solution.py:\n' + text +
+    '\n\nWrite three pytest assertions comparing ' + name + ' to expected results. Include an edge case. Begin with:\nfrom solution import ' + name + '\n\ndef test_' + name + '():\n    assert ' + name + '('
+  }
   const stop = new InterruptableStoppingCriteria()
   let streamed = ''
   const streamer=new TextStreamer(generator.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>{
@@ -37,6 +44,16 @@ self.onmessage = async ({data:{path, text, language, messages}}) => {
   if(code){
    const block=value.match(/^\s*\x60{3}[^\n]*\n([\s\S]*?)\x60{3}/m)
    if(block)value=block[1]
+  }
+  if (name) {
+   const calls = new RegExp('\\b' + name + '\\s*\\(')
+   if (!/^\s*def test_\w+\s*\(/m.test(value) ||
+       !/^\s*assert\s+/m.test(value) || !calls.test(value) ||
+       new RegExp('^def\\s+'+name+'\\s*\\(', 'm').test(value)) {
+    postMessage({error:'No usable pytest assertions were returned. Add expected input and output examples, then retry.'})
+    return
+   }
+   if(!/^from solution import /m.test(value)) value='from solution import '+name+'\n\n'+value
   }
   if(!value?.trim())throw Error('Empty generation')
   postMessage({output:value.trim()})
