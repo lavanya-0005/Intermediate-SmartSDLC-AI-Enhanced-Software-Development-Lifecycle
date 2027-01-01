@@ -32,22 +32,32 @@ self.onmessage = async ({data:{path, text, language, messages}}) => {
     '\n\nWrite three pytest assertions comparing ' + name + ' to expected results. Include an edge case. Begin with:\nfrom solution import ' + name + '\n\ndef test_' + name + '():\n    assert ' + name + '('
   }
   const stop = new InterruptableStoppingCriteria()
-  let streamed = ''
+  let streamed = '', testPrefix = ''
   const streamer=new TextStreamer(generator.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>{
    streamed+=chunk
+   if(name && !testPrefix && chunk.includes('\n')){
+    // Stop at the three requested, complete, single-line assertions.
+    const lines=streamed.split('\n').slice(0,-1)
+    const assertions=lines.filter(line=>/^\s+assert\s+/.test(line))
+    if(assertions.length===3 && assertions.every(line=>/\)\s*==\s*[-+\w.'"]+(?:,\s*["'].*["'])?\s*$/.test(line))){
+     testPrefix=lines.join('\n')
+     stop.interrupt()
+    }
+   }
    postMessage({chunk})
    if(code && streamed.split(String.fromCharCode(96).repeat(3)).length>=3)stop.interrupt()
   }})
   const result=await generator(chat,{max_new_tokens:768,do_sample:false,stopping_criteria:[stop],return_full_text:false,streamer})
   let value=result[0].generated_text
   if(Array.isArray(value))value=value.at(-1).content
+  if(testPrefix)value=testPrefix.replace(/^\s*\x60{3}[^\n]*\n/m,'')
   if(code){
    const block=value.match(/^\s*\x60{3}[^\n]*\n([\s\S]*?)\x60{3}/m)
    if(block)value=block[1]
   }
   if (name) {
    const calls = new RegExp('\\b' + name + '\\s*\\(')
-   if (!/^\s*def test_\w+\s*\(/m.test(value) ||
+   if (value.includes(String.fromCharCode(96).repeat(3)) || !/^\s*def test_\w+\s*\(/m.test(value) ||
        !/^\s*assert\s+/m.test(value) || !calls.test(value) ||
        new RegExp('^def\\s+'+name+'\\s*\\(', 'm').test(value)) {
     postMessage({error:'No usable pytest assertions were returned. Add expected input and output examples, then retry.'})
