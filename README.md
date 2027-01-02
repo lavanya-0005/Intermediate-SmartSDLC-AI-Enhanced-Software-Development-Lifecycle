@@ -97,4 +97,4 @@ Run `node tests/browser.cjs` for an optional browser logic check. It exercises a
 
 ## Author
 
-[Lavanya Balaga on GitHub](https://github.com/lavanya-0005) · [LinkedIn](https://www.linkedin.com/in/lavanya-balaga-64b033319/)
+[Lavanya Balaga on GitHub](https://github.com/lavanya-0005) · [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/lavanya-balaga-64b033319/)
